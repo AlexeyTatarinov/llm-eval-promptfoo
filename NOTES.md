@@ -186,5 +186,35 @@ Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
 - The key is skewed in this sample: "D" is correct in 19 of the first 50 questions (38%), so the bias toward A hurts more here than it would on a balanced sample. The first 50 rows are not a random sample.
 - **Negation questions failed completely:** 0 of 8 questions containing EXCEPT, NOT or LEAST were answered correctly, against 23 of 42 (55%) for the rest. This is confounded with the position bias (several of those questions have a late option as the key), so the two explanations are not separated yet.
 
-**Next.** Test the position bias directly: present the same options in reversed order (D, C, B, A) and update the assertion accordingly. If the model keeps choosing the first listed option, the bias is confirmed.
+**Next.** See Experiment 6.
+
+---
+
+## Experiment 6: same 50 questions, options shown in reversed order
+
+**Setup.** Identical to Experiment 5, but the options are shown as D, C, B, A (A shows the original last option, and so on). The assertion maps the dataset answer index to the mirrored letter (`3 - answer`). All 50 requests were new (different prompt text).
+
+**Prediction:** the model would keep choosing "A" most often.
+
+**Result: 27 of 50 (54%)**, against 23 of 50 (46%) with the original order. All 50 outputs were a single letter.
+
+| | Original order | Reversed order |
+|---|---|---|
+| Correct | 23 / 50 (46%) | 27 / 50 (54%) |
+| Model answered "A" | 33 | 34 |
+| Key letter was "A" | 10 | 19 |
+| Correct when the key was "A" | 9 / 10 | 16 / 19 |
+| Correct when the model answered "A" | 9 / 33 | 16 / 34 |
+| Negation questions (EXCEPT / NOT / LEAST) | 0 / 8 | 4 / 8 |
+
+**Findings.**
+- **Position bias confirmed.** The model answered "A" in 68% of cases again, even though "A" now showed a different option. In only 14 of 50 questions did it pick the same option text in both runs (28%, close to chance level of agreement). Its choices follow the position of the option much more than its content.
+- **The score depends on where the key sits.** Reordering the options alone moved the score from 46% to 54%, because the correct answer was under "A" in 19 questions this time instead of 10. A benchmark score from a single option order is therefore not a stable measure for this model. Averaging both orders gives 50%.
+- Per-question outcomes: passed in both runs 12, only original 11, only reversed 15, neither 12.
+- **The earlier negation hypothesis is weakened.** The 0 of 8 failure on negation questions in Experiment 5 was confounded with position; in the reversed run the same questions scored 4 of 8.
+- The difference between 23 and 27 passes alone is within noise for 50 questions; the evidence is the pattern of choices (always "A"), not the score gap.
+
+**Limits.** One small model, one subject, 50 questions, temperature 0.
+
+**Next.** Try a prompt that does not depend on the letter position (for example asking for the text of the chosen option) and compare pass rates and the letter bias; or run the same files on another model.
 

@@ -131,4 +131,35 @@ Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
 - Some outputs with the date in the prompt still said "I can't see the current date", i.e. the model ignored or distrusted the supplied date.
 - Without the date, some answers ignored the "one word" instruction and returned multi-line advice lists.
 
-**Next.** Load a ready-made question set (a Hugging Face benchmark subset) instead of writing every test by hand, then add semantic assertions and a judge model.
+**Next.** See Experiment 4.
+
+---
+
+## Experiment 4: ready-made benchmark questions (MMLU, high school geography)
+
+**Setup.** First 10 questions of the `test` split of `cais/mmlu`, subject `high_school_geography`, loaded with `huggingface://datasets/cais/mmlu?...&limit=10`. Four-option multiple choice. Prompt asks for only the letter A, B, C or D. `llama3.2:3b`, temperature 0. The assertion converts the dataset's numeric answer (0-3) to a letter and checks that the output starts with it.
+
+**Prediction before the run:** 0 of 10 correct. **Result: 4 of 10 (40%).** Random guessing among four options gives 25%.
+
+| # | Topic | Correct | Model | Result |
+|---|---|---|---|---|
+| 1 | Barrier for subsistence economies | B | A | FAIL |
+| 2 | Demographic momentum | D | D | PASS |
+| 3 | Distance decay | C | C | PASS |
+| 4 | Burgess concentric zone model | A (as labelled) | C | FAIL |
+| 5 | Women in the labor force (TRUE statement) | D | A | FAIL |
+| 6 | Pull factors, EXCEPT | D | A | FAIL |
+| 7 | Relict boundary, NOT | D | B | FAIL |
+| 8 | Circular migration | C | C | PASS |
+| 9 | Centrifugal force | A | A | PASS |
+| 10 | Early settlements on coasts and rivers | D | A | FAIL |
+
+**Findings.**
+- Format compliance: 10 of 10 outputs were a single letter, as instructed (some with a trailing period, which the assertion tolerates).
+- The assertion mapping was checked by hand against four questions and is correct.
+- The model answered "A" in 5 of 10 cases, while the correct answer was "D" in 5 of 10. This may be a bias toward the first option; 10 questions are too few to confirm it.
+- Both negation questions ("EXCEPT", "NOT") failed. Hypothesis only: two samples.
+- Question 4: the dataset labels "First" as correct, but my understanding is that the slum zone in Burgess's model is the second zone. The label may be wrong; this is not verified. Benchmark labels can contain errors, so unexpected failures should be checked against the key.
+- 4 of 10 against a 25% chance level is not a significant difference with so few questions.
+
+**Next.** Increase the number of questions (for example 50) and look at the distribution of chosen letters; then add semantic assertions and a judge model.

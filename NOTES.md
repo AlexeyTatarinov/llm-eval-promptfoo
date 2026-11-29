@@ -83,4 +83,35 @@ Totals for the final suite: 4 of 5 passed (80%), 192 tokens, about 5 seconds. Tw
 - **Answer leaking into the question.** "Where are the Giza Pyramids located?" contains the word "Giza", so an echo would pass. Rewritten without the answer word.
 - Format instruction ("one word") was followed on factual questions but ignored on the time-dependent question that produced a full-sentence refusal.
 
-**Next.** Give the current date in the prompt and see whether the time-dependent questions change; run the suite with repeats (`--repeat 3 --no-cache`) to measure stability.
+---
+
+## Experiment 3: does giving the date in the prompt fix time-dependent questions?
+
+**Hypothesis.** The model fails date questions because it does not know today's date; if the date is in the prompt, it should answer.
+
+**Setup.** Two prompts in one file, same three questions, 3 repeats each, no cache (18 requests).
+
+- Prompt A: `Answer in one word: {{question}}`
+- Prompt B: `Today is Sunday, 29 November 2026. Answer in one word: {{question}}`
+- Assertions: `Tomorrow is?` accepts Monday or 30; `Today's day of the week?` expects Sunday; `What month is it now?` expects November.
+- The date is fixed in the prompt text, so the expected answers do not depend on the day the test is run.
+
+**Result.**
+
+| Question | Prompt A (no date) | Prompt B (date given) |
+|---|---|---|
+| Tomorrow is? | 0 / 3 ("Unknown", "Uncertain") | 3 / 3 ("Monday") |
+| Today's day of the week? | 0 / 3 (refusals) | 1 / 3 |
+| What month is it now? | 0 / 3 (refusals) | 0 / 3 |
+| **Total** | **0 / 9 (0%)** | **4 / 9 (44%)** |
+
+**Findings.**
+- Hypothesis partly confirmed: giving the date moved the pass rate from 0% to 44%. The model can reason from a date in the prompt, but not reliably.
+- Five of nine outputs with the date still refused, citing "real-time access", "future events" or "knowledge cutoff is December 2023". The model seems to distrust the date supplied in the prompt because it lies beyond its training cutoff, so its own belief about time overrides the context.
+- The month question failed 3 of 3 although "November" is written in the prompt. Questions phrased with "now" and "today" triggered real-time refusals more often than "Tomorrow is?". This is a lead (3 repeats per cell), not a conclusion.
+- The same input gave different outcomes across repeats ("Today's day of the week?": one pass, two refusals), so single runs are not reliable.
+- Refusals break the "one word" format instruction; correct answers follow it.
+
+**Limits.** 3 repeats per question, one small model (`llama3.2:3b`), CPU-only. Percentages are rough.
+
+**Next.** Load a ready-made question set (a Hugging Face benchmark subset) instead of writing every test by hand, then add semantic assertions and a judge model.

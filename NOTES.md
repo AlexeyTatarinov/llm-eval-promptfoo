@@ -236,7 +236,7 @@ Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
 - **Both parts of the prediction were wrong.** The score was higher, and the choices were spread almost evenly over the four positions (28% on the first option, 26% would be expected by chance). The strong pull towards "A" disappeared once letters were removed.
 - The bias therefore belongs to the answer format, not to the model ignoring the content: the 3B model can use the content of the options when it only has to copy a text, but it falls back to a default letter when it has to map content to a letter.
 - The key sat on the last option in 19 of 50 questions (the dataset is not balanced), yet the model chose the last option only 12 times, so a small preference against the last position may remain.
-- Format quirk: in 7 outputs the model copied the list marker ("- ..."). The check ignores punctuation, so these were counted correctly; a stricter format check would fail them.
+- Format quirk: in 8 outputs the model copied the list marker ("- ..."). The check ignores punctuation, so these were counted correctly; a stricter format check would fail them.
 
 **Limits.** The 14-point gap against Experiment 5 is borderline for n = 50 (standard error of the difference is about 10 points), so the stable result is the change in the pattern of choices, not the exact score. The substring check is lenient: one output matched two options ("supranationalism" also contains "nationalism"); it was correct here, but the check could produce a false pass in other cases. One model, one subject, temperature 0.
 

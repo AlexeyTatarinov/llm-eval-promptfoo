@@ -216,5 +216,28 @@ Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
 
 **Limits.** One small model, one subject, 50 questions, temperature 0.
 
-**Next.** Try a prompt that does not depend on the letter position (for example asking for the text of the chosen option) and compare pass rates and the letter bias; or run the same files on another model.
+## Experiment 7: asking for the option text instead of a letter
 
+**Question.** Is the first-option bias a property of the letter format? The same 50 questions, but the options are shown as a plain list without letters and the prompt asks for the exact text of the correct option. Config: `mmlu-text`. Pass check: the normalised output contains the normalised text of the key option.
+
+**Prediction (written before the run):** about the same score (20-25 of 50) and the model still leaning towards the first option.
+
+**Result: 30 of 50 (60%)**, against 46% (letters, original order) and 54% (letters, reversed order).
+
+| | Letters, original | Letters, reversed | Option text |
+|---|---|---|---|
+| Correct | 23 / 50 (46%) | 27 / 50 (54%) | 30 / 50 (60%) |
+| Model chose the first option | 33 | 34 | 14 |
+| Model chose option 1 / 2 / 3 / 4 | - | - | 14 / 13 / 11 / 12 |
+| Key was option 1 / 2 / 3 / 4 | - | - | 10 / 12 / 9 / 19 |
+| Negation questions (EXCEPT / NOT / LEAST) | 0 / 8 | 4 / 8 | 3 / 8 |
+
+**Findings.**
+- **Both parts of the prediction were wrong.** The score was higher, and the choices were spread almost evenly over the four positions (28% on the first option, 26% would be expected by chance). The strong pull towards "A" disappeared once letters were removed.
+- The bias therefore belongs to the answer format, not to the model ignoring the content: the 3B model can use the content of the options when it only has to copy a text, but it falls back to a default letter when it has to map content to a letter.
+- The key sat on the last option in 19 of 50 questions (the dataset is not balanced), yet the model chose the last option only 12 times, so a small preference against the last position may remain.
+- Format quirk: in 7 outputs the model copied the list marker ("- ..."). The check ignores punctuation, so these were counted correctly; a stricter format check would fail them.
+
+**Limits.** The 14-point gap against Experiment 5 is borderline for n = 50 (standard error of the difference is about 10 points), so the stable result is the change in the pattern of choices, not the exact score. The substring check is lenient: one output matched two options ("supranationalism" also contains "nationalism"); it was correct here, but the check could produce a false pass in other cases. One model, one subject, temperature 0.
+
+**Next.** Run the same files on a second local model; add a semantic check with an LLM judge; repeat with `--repeat` and temperature above 0 to measure variance.

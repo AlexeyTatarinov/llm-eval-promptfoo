@@ -114,4 +114,21 @@ Totals for the final suite: 4 of 5 passed (80%), 192 tokens, about 5 seconds. Tw
 
 **Limits.** 3 repeats per question, one small model (`llama3.2:3b`), CPU-only. Percentages are rough.
 
+**Repeat with reversed test order** (month, day of week, tomorrow; same prompts, 3 repeats, no cache).
+
+| Question | Prompt A (no date) | Prompt B (date given) |
+|---|---|---|
+| What month is it now? | 0 / 3 | 1 / 3 |
+| Today's day of the week? | 0 / 3 | 2 / 3 |
+| Tomorrow is? | 0 / 3 | 3 / 3 |
+| **Total** | **0 / 9** | **6 / 9 (67%)** |
+
+Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
+
+- The effect of giving the date is clear: 0 of 18 against 10 of 18.
+- The difference between the two runs of prompt B (4 / 9 and 6 / 9) is within the noise expected from 9 samples; no effect of test order can be claimed. Requests are independent, so order should not matter, and repeated runs differ only through sampling randomness.
+- Formatting also varied between identical requests (for example "Monday." vs "Monday", "November." with a period vs "Sunday" without), which supports the same conclusion.
+- Some outputs with the date in the prompt still said "I can't see the current date", i.e. the model ignored or distrusted the supplied date.
+- Without the date, some answers ignored the "one word" instruction and returned multi-line advice lists.
+
 **Next.** Load a ready-made question set (a Hugging Face benchmark subset) instead of writing every test by hand, then add semantic assertions and a judge model.

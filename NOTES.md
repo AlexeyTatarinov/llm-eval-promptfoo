@@ -240,4 +240,34 @@ Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
 
 **Limits.** The 14-point gap against Experiment 5 is borderline for n = 50 (standard error of the difference is about 10 points), so the stable result is the change in the pattern of choices, not the exact score. The substring check is lenient: one output matched two options ("supranationalism" also contains "nationalism"); it was correct here, but the check could produce a false pass in other cases. One model, one subject, temperature 0.
 
-**Next.** Run the same files on a second local model; add a semantic check with an LLM judge; repeat with `--repeat` and temperature above 0 to measure variance.
+## Experiment 8: second model (qwen2.5:3b) and final comparison
+
+**Question.** Is the first-option bias a property of the model or of the answer format? The same 50 questions, the same three prompt formats, a second local model of the same size from another family (`qwen2.5:3b`, temperature 0). Configs: `mmlu-1-qwen`, `mmlu-reversed-qwen`, `mmlu-text-qwen`.
+
+**Result (passed out of 50).**
+
+| Format | llama3.2:3b | qwen2.5:3b |
+|---|---|---|
+| Letters, original order | 23 (46%) | 36 (72%) |
+| Letters, reversed order | 27 (54%) | 31 (62%) |
+| Option text, no letters | 30 (60%) | 34 (68%) |
+| Mean of the two letter orders | 50% | 67% |
+
+| Where the answer fell | llama3.2:3b | qwen2.5:3b |
+|---|---|---|
+| Answered "A", original order | 33 / 50 | 14 / 50 |
+| Answered "A", reversed order | 34 / 50 | 20 / 50 (key was "A" in 19) |
+| Chose the first option, text format | 14 / 50 | 13 / 50 |
+
+**Findings.**
+- **The bias belongs to the model and the format together.** llama3.2:3b answered "A" in about two thirds of the letter runs regardless of content, and the bias disappeared when letters were removed. qwen2.5:3b answered with a spread close to the distribution of the keys in both letter runs (in the reversed run its 20 answers "A" match the 19 keys that were "A"), so its letter answers follow the content.
+- **A single score is not a stable measure.** Reordering the options alone moved qwen from 72% to 62% and llama from 46% to 54%. Of the 50 questions, qwen passed both orders on 27, only the original on 9 and only the reversed on 4. Reporting one order would hide this.
+- **Which model is better depends on how the result is read.** qwen scored higher in all three formats (62-72% against 46-60%), but with 50 questions the standard error of one score is about 7 points, so a difference of 4 points in one format is not evidence. The consistent gap across all three formats and the absence of letter bias are the stronger signal.
+- **The same questions are hard for both models.** In the text format both models passed 27 questions and failed 13; llama alone passed 3, qwen alone passed 7. For the Burgess question (key "First") both models chose another zone, so a wrong key in the dataset is still possible and was not verified.
+- **Negation questions (EXCEPT / NOT / LEAST), 8 in the set:** llama 0 / 4 / 3 of 8 (original / reversed / text), qwen 6 / 3 / 4 of 8. No stable pattern; the sample is too small.
+
+**Limits.** Two small models, one MMLU subject, 50 questions, one run per condition at temperature 0, a lenient substring check for the text format (one output matched two options). Random variation was not measured (no repeats at temperature above 0).
+
+**What this shows for evaluation practice.** Test the answer format and the option order as variables of the experiment, report scores for more than one order, and look at the distribution of chosen answers, not only the pass rate.
+
+**Next.** Repeat with temperature above 0 and `--repeat` to measure variance; replace the substring check with an exact-match or LLM-judge assertion; verify the dataset keys of questions both models fail.

@@ -268,6 +268,29 @@ Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
 
 **Limits.** Two small models, one MMLU subject, 50 questions, one run per condition at temperature 0, a lenient substring check for the text format (one output matched two options). Random variation was not measured (no repeats at temperature above 0).
 
-**What this shows for evaluation practice.** Test the answer format and the option order as variables of the experiment, report scores for more than one order, and look at the distribution of chosen answers, not only the pass rate.
-
 **Next.** Repeat with temperature above 0 and `--repeat` to measure variance; replace the substring check with an exact-match or LLM-judge assertion; verify the dataset keys of questions both models fail.
+
+## Dataset check: the Burgess question
+
+The question "Which zone contains low-income slums, ethnic ghettos, and general deterioration in Burgess's concentric zone model of urban form?" has the key "First" in the dataset. Textbooks and lecture notes that use the standard five-zone numbering put the central business district in zone 1 and the zone of transition, with slums, ethnic ghettos and physical deterioration, in zone 2. By that numbering the correct answer is "Second", so the key is most likely wrong. I could not find the original source of the question, so this is a well-supported suspicion rather than a proof. A few sources divide the model into six zones and number them differently, but the answer options in the question follow the five-zone scheme.
+
+Effect on the results: one question out of 50 is worth two points per run. llama3.2:3b answered "Second" in the option-text run, so with a corrected key its score would be one point higher. The conclusions below do not change.
+
+## Conclusions
+
+1. **The way a question is asked changes the result, sometimes more than the model does.** For llama3.2:3b, the same 50 questions gave 46%, 54% or 60% depending on the order of the options and on whether the answer was a letter or the option text. A single score from a single format would have given a misleading picture of this model.
+
+2. **llama3.2:3b leans on the first letter.** When it had to answer with a letter, it chose "A" in about two thirds of the cases (33 and 34 of 50), even when "A" showed a different option after the order was reversed. When it had to write out the option text instead, the choices spread evenly across the four positions. The model can use the content of the options, but a letter-based format pushes it towards a default answer.
+
+3. **qwen2.5:3b is more reliable on this task.** It scored higher in all three formats (62-72% against 46-60%), and its letter answers followed the content: in the reversed run it answered "A" 20 times, and the key was "A" in 19 questions. Its score still moved by ten points between the two option orders, so it is not immune to order effects, only free of the strong letter bias. With 50 questions the standard error of one score is about seven points, so the exact gap between the models is uncertain; the consistent advantage and the absence of letter bias are the stronger evidence.
+
+4. **Both models fail on much the same questions.** In the option-text run both passed 27 questions and both failed 13. Part of that group may be explained by dataset errors, as the Burgess question shows, so questions that every model fails deserve a manual check of the key.
+
+5. **Practical rules I take from this for evaluation work:**
+   - report results for more than one option order, and treat the order as an experimental variable;
+   - look at the distribution of chosen answers, not only the pass rate;
+   - compare at least two answer formats when the task allows it;
+   - write predictions down before a run, so that the result tests an assumption instead of confirming one afterwards;
+   - check the keys of questions that all models fail before drawing conclusions from them.
+
+**Limits of the whole study.** Two small local models, one MMLU subject (high school geography), 50 questions, one run per condition at temperature 0, and a lenient substring check for the option-text format. Random variation across repeated runs was not measured.

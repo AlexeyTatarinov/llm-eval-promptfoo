@@ -163,3 +163,28 @@ Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
 - 4 of 10 against a 25% chance level is not a significant difference with so few questions.
 
 **Next.** Increase the number of questions (for example 50) and look at the distribution of chosen letters; then add semantic assertions and a judge model.
+
+---
+
+## Experiment 5: same benchmark, 50 questions
+
+**Setup.** Same config as Experiment 4 with `limit=50` (first 50 questions of the `test` split, `high_school_geography`), `llama3.2:3b`, temperature 0. The first 10 responses came from the Promptfoo cache (identical requests), the other 40 were new.
+
+**Result: 23 of 50 correct (46%)** against 25% for random guessing; by my rough estimate that is well above chance (about 3 standard deviations). Format compliance: 50 of 50 outputs were a single letter.
+
+**Letter distribution.**
+
+| Letter | Chosen by model | Correct per the dataset | Model correct when the key is this letter |
+|---|---|---|---|
+| A | 33 | 10 | 9 / 10 |
+| B | 9 | 12 | 7 / 12 |
+| C | 6 | 9 | 5 / 9 |
+| D | 2 | 19 | 2 / 19 |
+
+**Findings.**
+- **Strong preference for option A.** The model answered "A" in 33 of 50 cases (66%; chance would be 25%). When it answered A it was right 9 of 33 times (27%, about chance). When it chose any other letter it was right 14 of 17 times (82%). So it seems to fall back to "A" when unsure, and commits to other letters mainly when it knows the answer. This looks like a position bias.
+- The key is skewed in this sample: "D" is correct in 19 of the first 50 questions (38%), so the bias toward A hurts more here than it would on a balanced sample. The first 50 rows are not a random sample.
+- **Negation questions failed completely:** 0 of 8 questions containing EXCEPT, NOT or LEAST were answered correctly, against 23 of 42 (55%) for the rest. This is confounded with the position bias (several of those questions have a late option as the key), so the two explanations are not separated yet.
+
+**Next.** Test the position bias directly: present the same options in reversed order (D, C, B, A) and update the assertion accordingly. If the model keeps choosing the first listed option, the bias is confirmed.
+

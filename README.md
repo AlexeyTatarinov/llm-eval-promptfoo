@@ -24,3 +24,7 @@ Work in progress. Experiments are added step by step.
 ## License
 
 MIT
+
+## Tools
+
+`tools/unstable.js` reads a Promptfoo CSV export of a run with `--repeat` and lists the questions whose result changed between repeats, with the outputs of each repeat and a 95% confidence interval. It also warns when the file contains ERROR rows (failed requests, not wrong answers). Usage: `node tools/unstable.js path/to/results.csv`. Needs only Node.js.

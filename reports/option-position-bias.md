@@ -14,7 +14,7 @@ I wanted to find out which of the two a model really does, and how much it matte
 
 ## What I did
 
-- **Test:** 198 multiple-choice questions, MMLU "high school geography" (a public benchmark).
+- **Test:** multiple-choice questions from MMLU, a public benchmark: "high school geography" (198 questions) and, as a repeat check, "logical fallacies" (163 questions).
 - **Two models**, both small and run locally with Ollama on a laptop without a graphics card:
   - `llama3.2:3b` (Meta)
   - `qwen2.5:3b` (Alibaba)
@@ -49,6 +49,18 @@ How often the model chose the **same option content** when only the order change
 |---|---|
 | 37% | 77% |
 
+## Does it repeat on a different subject?
+
+I repeated everything on "logical fallacies", where the questions are about reasoning and not about facts.
+
+| Way of asking | llama3.2:3b | qwen2.5:3b |
+|---|---|---|
+| Letters, original order | 41.1% | 75.5% |
+| Letters, reversed order | 39.9% | 72.4% |
+| Option text, no letters | 60.7% | 73.0% |
+
+llama answered "A" in about three quarters of the letter runs (the right answer was "A" in about one fifth of the questions). qwen again stayed between 72% and 76%. The pattern from geography repeats, and the cost of the letter format for llama is even larger here: 20 points.
+
 ## What this means, in plain words
 
 - **qwen2.5:3b looks at the content.** When I shuffled the options, it mostly kept choosing the same answer. Its score barely changed, and the number of "A" answers followed the number of questions where "A" was really correct.
@@ -64,7 +76,7 @@ How often the model chose the **same option content** when only the order change
 
 ## Limits
 
-Two small models, one subject, 198 questions, one run per condition. The results show a pattern for these two models; they are not a ranking of all models.
+Two small models, two subjects (198 and 163 questions), one run per condition. The results show a pattern for these two models; they are not a ranking of all models.
 
 ## How to repeat it
 

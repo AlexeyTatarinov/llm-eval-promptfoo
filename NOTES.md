@@ -328,6 +328,35 @@ Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
 
 **Limits.** Two small models, one MMLU subject, one run per condition at temperature 0, a lenient substring check for the option-text format, and some keys may be wrong (see below).
 
+## Experiment 11: a second subject (logical fallacies, 163 questions)
+
+**Question.** Does the pattern from geography hold on a different kind of questions, where reasoning matters more than recalling facts? Same method and same six conditions as Experiment 10 (two models, three formats, temperature 0) on MMLU `logical_fallacies` (the test set has 163 questions; the requested limit of 200 took all of them). Folders: `logic-orig-*`, `logic-rev-*`, `logic-text-*`.
+
+**Result (correct out of 163, with 95% Wilson interval).**
+
+| Format | llama3.2:3b | qwen2.5:3b |
+|---|---|---|
+| Letters, original order | 67 (41.1%, 33.8-48.8) | 123 (75.5%, 68.3-81.4) |
+| Letters, reversed order | 65 (39.9%, 32.7-47.5) | 118 (72.4%, 65.1-78.7) |
+| Option text | 99 (60.7%, 53.1-67.9) | 119 (73.0%, 65.7-79.2) |
+
+| Answered "A" | llama3.2:3b | qwen2.5:3b |
+|---|---|---|
+| Original order (key was "A" in 36 questions, 22%) | 119 / 163 (73%) | 44 / 163 (27%) |
+| Reversed order (key was "A" in 38 questions, 23%) | 126 / 163 (77%) | 50 / 163 (31%) |
+
+| Same option content in both letter orders | llama3.2:3b | qwen2.5:3b |
+|---|---|---|
+| Same content | 35 / 161 (22%) | 125 / 163 (77%) |
+
+**Findings.**
+- **The pattern from geography repeats.** llama3.2:3b answered "A" in about three quarters of the letter runs, although "A" was the key in only about a fifth of the questions, and its choices barely depended on the content (only 22% of its answers pointed to the same option after the order was reversed). qwen2.5:3b spread its answers like the keys and kept 77% of its answers when the order changed.
+- **The letter bias is stronger here than in geography** (73-77% "A" against 59-66%), and the cost is larger: llama scored about 40% with letters and 61% with the option text, a gap of 20 points. A model that always answered "A" would score about 22% on these questions, so the letter-based score of llama is not far above that.
+- **qwen is stable across formats and subjects**: 72-76% on logical fallacies and 72-76% on geography.
+- **The ranking of the two models is the same in both subjects** and in all formats; in the option-text format the gap on this subject (60.7% against 73.0%) is larger than in geography (66.7% against 71.7%).
+
+**Limits.** Same as Experiment 10: two small models, one run per condition at temperature 0, a lenient substring check for the option-text format, and keys that may contain errors.
+
 ## Dataset check: the Burgess question
 
 The question "Which zone contains low-income slums, ethnic ghettos, and general deterioration in Burgess's concentric zone model of urban form?" has the key "First" in the dataset. Textbooks and lecture notes that use the standard five-zone numbering put the central business district in zone 1 and the zone of transition, with slums, ethnic ghettos and physical deterioration, in zone 2. By that numbering the correct answer is "Second", so the key is most likely wrong. I could not find the original source of the question, so this is a well-supported suspicion rather than a proof. A few sources divide the model into six zones and number them differently, but the answer options in the question follow the five-zone scheme.
@@ -340,7 +369,7 @@ Effect on the results: one question out of 50 is worth two points per run. llama
 
 2. **llama3.2:3b leans on the first letter.** With letters it chose "A" in about two thirds of the cases, even though the key was "A" in a minority of the questions and "A" showed a different option after the order was reversed. Without letters, the bias in the first 50 questions disappeared. The model can use the content of the options, but a letter-based format pushes it towards a default answer.
 
-3. **qwen2.5:3b is more reliable on this task.** It scored higher in all three formats (71.7% to 75.8% against 49.5% to 66.7%), its answers followed the distribution of the keys, and 77% of its answers pointed to the same option when the order changed. In the letter formats the intervals of the two models do not overlap.
+3. **qwen2.5:3b is more reliable on this task, and the finding repeated on a second subject.** On logical fallacies (Experiment 11) llama again answered "A" in about three quarters of the letter runs and scored 20 points lower with letters than with the option text, while qwen stayed between 72% and 76%. It scored higher in all three formats (71.7% to 75.8% against 49.5% to 66.7%), its answers followed the distribution of the keys, and 77% of its answers pointed to the same option when the order changed. In the letter formats the intervals of the two models do not overlap.
 
 4. **Sampling noise is small compared with format effects.** With temperature 0.7 and five repeats on 50 questions, the score of qwen2.5:3b stayed between 33 and 35 and only two questions changed between runs (Experiment 9). Differences of ten points between formats are therefore not explained by random sampling.
 
@@ -356,4 +385,4 @@ Effect on the results: one question out of 50 is worth two points per run. llama
    - write predictions down before a run, so that the result tests an assumption instead of confirming one afterwards;
    - check the keys of questions that all models fail before drawing conclusions from them.
 
-**Limits of the whole study.** Two small local models, one MMLU subject (high school geography, 198 questions), one run per condition at temperature 0 (plus one repeated run at 0.7), and a lenient substring check for the option-text format.
+**Limits of the whole study.** Two small local models, two MMLU subjects (high school geography with 198 questions and logical fallacies with 163), one run per condition at temperature 0 (plus one repeated run at 0.7), and a lenient substring check for the option-text format.

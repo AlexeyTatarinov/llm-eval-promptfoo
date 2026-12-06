@@ -270,6 +270,29 @@ Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
 
 **Next.** Repeat with temperature above 0 and `--repeat` to measure variance; replace the substring check with an exact-match or LLM-judge assertion; verify the dataset keys of questions both models fail.
 
+## Experiment 9: run-to-run variation at temperature 0.7
+
+**Question.** How much do scores vary between repeated runs when the model is allowed to sample? Config `mmlu-text-qwen-t07`: the option-text prompt, `qwen2.5:3b`, temperature 0.7, 50 questions, `--repeat 5 --no-cache` (250 answers).
+
+**Prediction (written before the run):** 25-30 correct out of 50 per run, below the 34 seen at temperature 0.
+
+**A failed first attempt.** The first run wrote the temperature as `0,7` (decimal comma). YAML reads that as text, and Ollama rejected every request with `500 ... option "temperature" must be of type float32`. All 250 results had status ERROR with empty outputs, which the summary counts as failures. This is a test-infrastructure error, not a model result: the status column (ERROR, not FAIL) and the empty output field are what give it away. The text editor colours `0.7` as a number and `0,7` as a string, which also shows the problem before the run.
+
+**Result: 169 of 250 correct (67.6%).**
+
+| | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 |
+|---|---|---|---|---|---|
+| Correct out of 50 | 34 | 33 | 34 | 35 | 33 |
+
+- Temperature 0 gave 34 for the same prompt, so sampling at 0.7 did not lower the score.
+- Of the 50 questions, 33 were answered correctly in all five runs, 15 were wrong in all five runs, and only 2 changed between runs.
+- The prediction was wrong: the model is much more stable than assumed. On these questions the probability of its answer is concentrated on one option, so sampling rarely picks another.
+
+**Findings.**
+- Random variation from sampling (about one to two points per run) is much smaller than the differences produced by the option order (72% against 62% for the same model) or by the answer format. The earlier comparisons were therefore not an artefact of temperature 0.
+- Repeating a run five times does not give 250 independent observations: it measures noise from sampling, but the 50 questions are still the same 50. The uncertainty about how the model would score on other geography questions stays at roughly plus or minus 13 points (95% confidence) for 50 questions, so the gaps between the models are still small compared with that.
+- The 15 questions that the model always fails are candidates for a manual key check, as with the Burgess question.
+
 ## Dataset check: the Burgess question
 
 The question "Which zone contains low-income slums, ethnic ghettos, and general deterioration in Burgess's concentric zone model of urban form?" has the key "First" in the dataset. Textbooks and lecture notes that use the standard five-zone numbering put the central business district in zone 1 and the zone of transition, with slums, ethnic ghettos and physical deterioration, in zone 2. By that numbering the correct answer is "Second", so the key is most likely wrong. I could not find the original source of the question, so this is a well-supported suspicion rather than a proof. A few sources divide the model into six zones and number them differently, but the answer options in the question follow the five-zone scheme.

@@ -12,6 +12,10 @@ Build practical experience in testing prompts and models: write test cases, run 
 - Results: pass rates and before/after comparisons
 - Short conclusions: how a change in a prompt or a model affected the answers
 
+## Main result
+
+[Does a small language model read the answer options, or just pick a letter?](reports/option-position-bias.md) Two local models, three ways of asking the same 198 questions. One model follows the content, the other mostly picks a letter. Lab notes with all experiments: [NOTES.md](NOTES.md).
+
 ## Status
 
 Work in progress. Experiments are added step by step.

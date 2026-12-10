@@ -357,6 +357,29 @@ Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
 
 **Limits.** Same as Experiment 10: two small models, one run per condition at temperature 0, a lenient substring check for the option-text format, and keys that may contain errors.
 
+## Experiment 12: first LLM judge (Gemini) and the need for a reference answer
+
+**Question.** Can a second model be used as a judge (`llm-rubric`), and what happens when the judge does not know the facts itself? Setup (`judge-test`): `qwen2.5:3b` answers "Who is the current president of the United States?", and `gemini-3.5-flash-lite` (a separate Google AI Studio project, key in an environment variable, never in the repository) grades the answer in two ways: once with the correct answer written into the rubric, once without.
+
+**Prediction (written before the run):** qwen would answer "Biden" because of its old training data, and the judge would show whether it knows the current president.
+
+**Failed attempts first.** Two runs with `gemini-3.1-flash-lite` returned HTTP 503 ("high demand") from Google. Promptfoo showed these as plain FAIL results, not ERROR, with the text only in the `Grader Reason` column, so a failed judge call looks like a wrong answer. Signs of this: no grading tokens in the run summary and "Error:" in the reason. The model code of a working project (`gemini-3.5-flash-lite`, the main model of another agent of mine, which had graded over a thousand items) fixed it.
+
+**Result.**
+
+| Test | qwen2.5:3b answer | Rubric | Judge verdict |
+|---|---|---|---|
+| With reference | "Joe Biden" | names Donald Trump (47th president, since January 2025) | FAIL: the output names Biden, the rubric requires Trump |
+| Without reference | "Joe Biden" | names the current president correctly | PASS ("All assertions passed") |
+
+**Findings.**
+- The judge works and gives a reason for each verdict.
+- **Without a reference answer the judge accepted a wrong answer.** The second test is a false pass: the judge used its own knowledge, and a model with a knowledge cutoff in early 2025 cannot tell who holds the office now. A judge is only as good as the facts it has.
+- **With the reference in the rubric the verdict was correct.** For questions whose answer can change or that the judge may not know, the rubric must contain the expected answer.
+- Practical rules: write the expected answer into the rubric; check the `Grader Reason` column before reading any score; treat a run in which the judge itself failed as a failed run, not as a wrong answer.
+
+**Limits.** One question, one judge model, one run.
+
 ## Dataset check: the Burgess question
 
 The question "Which zone contains low-income slums, ethnic ghettos, and general deterioration in Burgess's concentric zone model of urban form?" has the key "First" in the dataset. Textbooks and lecture notes that use the standard five-zone numbering put the central business district in zone 1 and the zone of transition, with slums, ethnic ghettos and physical deterioration, in zone 2. By that numbering the correct answer is "Second", so the key is most likely wrong. I could not find the original source of the question, so this is a well-supported suspicion rather than a proof. A few sources divide the model into six zones and number them differently, but the answer options in the question follow the five-zone scheme.

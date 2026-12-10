@@ -32,3 +32,5 @@ MIT
 ## Tools
 
 `tools/unstable.js` reads a Promptfoo CSV export of a run with `--repeat` and lists the questions whose result changed between repeats, with the outputs of each repeat and a 95% confidence interval. It also warns when the file contains ERROR rows (failed requests, not wrong answers). Usage: `node tools/unstable.js path/to/results.csv`. Needs only Node.js.
+
+`tools/judge_report.js` compares two checks named `strict` and `judge` in a Promptfoo CSV export. It separates real disagreements from rows where the judge call itself failed (for example HTTP 503), which Promptfoo shows as FAIL. Usage: `node tools/judge_report.js path/to/results.csv`. Needs only Node.js.

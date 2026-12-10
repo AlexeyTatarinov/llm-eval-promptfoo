@@ -463,7 +463,8 @@ Verdicts: 34 unchanged passes, 9 unchanged fails, 6 changed from pass to fail, 1
 
 **The 6 new fails, hand-checked against the key (one reader):**
 - Giddens ("not defined as part of the third way"): the answer says that ending privatization *was* part of it, the key says it was not. A real error; the old judge was wrong, the new one right.
-- Becker and Laing & Esterson: the answers lead with a different option and mention the key only on the side. Fails are justified.
+- Becker: the answer leads with a different option and mentions the key only on the side. The fail is justified.
+- Laing & Esterson: the answer contains the key idea (bizarre behaviour as a rational response to family interaction) but also a claim from another option (alternative therapies). Borderline; Experiment 16 shows the softer rule passes it.
 - "Assimilation" against "adaptation": a different option in the list, so it fails under the rule. Reasonable people can disagree, because assimilation is an extreme form of adaptation and the question does not exclude it; this is a policy decision, not something the model settles.
 - Weber's fourth type, key "affectual", answer "affective": the judge itself called the terms related; I count this as a false fail (the same concept, translated differently).
 - "Crisis of the 1970s": the key is stated first, then another option's idea is added; the judge failed it for equal weighting. Borderline, leaning towards a false fail.
@@ -479,6 +480,37 @@ The one new pass (New Labour policies) is a mixed answer, so the new judge was m
 **Limits.** One model, one subject, 50 questions, one run per rubric, one reader, a rubric not tuned further; the 43 rows without a verdict change were not read.
 
 **Next.** A softer rule ("pass if compatible with the key and not contradicting it") on the same answers; the judge as a classifier (name the option 1-4 or "none/several", compare in code); a second judge model.
+
+## Experiment 16: a softer judge rule (sociology, same answers)
+
+**Question.** If the rule is relaxed from "fail if the main claim matches a different option" to "pass if compatible with the correct option and not contradicting it", which verdicts come back, and does the judge stay strict where the answer really contradicts the key?
+
+**Setup** (`judge-sociology-soft`). Same config and the same 50 cached answers; only the rubric changed (metric `judge_soft`). Rules: pass if compatible and not contradicting, even with related ideas, a close synonym or another translation of the term; fail if the answer contradicts or denies the correct option or argues for a different one; fail if it says something false according to the correct option.
+
+**Success criteria and prediction (before the run).** Giddens stays a fail; Weber "affective" and the "crisis of the 1970s" return to pass; I expected "adaptation" to return to pass as well.
+
+**Result** (50 rows, no judge errors).
+
+| Rubric | Judge passed |
+|---|---|
+| Experiment 14 (key text only) | 40 of 50 |
+| Experiment 15 (context, strict rule) | 35 of 50 |
+| Experiment 16 (context, soft rule) | 37 of 50 |
+| Strict substring check | 19 of 50 |
+
+Against Experiment 15: three verdicts went back to pass (Weber "affective", "crisis of the 1970s", Laing & Esterson) and one went the other way (Weber's "spirit of capitalism": the answer leads with "inspirational Protestant groups" and names Calvinists only in passing; the judge now says it points to another option).
+
+**Checks against the criteria.** Giddens and Becker stay fails, as they should (Giddens: the answer says the opposite of the key). Weber "affective" and "crisis of the 1970s" came back, as expected. **Prediction wrong on one point:** "assimilation / adaptation" is still a fail; the judge reads "adaptation" as another listed option and calls it a contradiction even under the softer wording.
+
+**Findings.**
+- Wording of the rule moves the verdicts, but only at the edges: 46 of 50 verdicts were identical under the strict and the soft rule.
+- The soft rule recovers near-synonym and mixed answers without letting through an answer that denies the key.
+- A judge that is told to find contradictions with a list of options treats a near-synonym that is itself in the list as a different option. If "adaptation" should count, the rubric has to say so for that question; a general rule does not change it.
+- Judge verdicts differ by rubric, so a rubric version has to be recorded with every result.
+
+**Limits.** One model, one subject, 50 questions, one run per rubric, one reader. Some borderline rows (e.g. "spirit of capitalism") could go either way.
+
+**Next.** The judge as a classifier (it names the option 1-4, code compares with the key) would make these policy choices visible in code instead of in the wording of the rubric.
 
 ## Dataset check: the Burgess question
 

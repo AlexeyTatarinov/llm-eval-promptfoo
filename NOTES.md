@@ -512,6 +512,36 @@ Against Experiment 15: three verdicts went back to pass (Weber "affective", "cri
 
 **Next.** The judge as a classifier (it names the option 1-4, code compares with the key) would make these policy choices visible in code instead of in the wording of the rubric.
 
+## Experiment 17: the judge as a classifier (sociology, same answers)
+
+**Question.** If the judge is asked to name the option an answer points to (instead of giving a pass/fail), what does it say, and where does it put the mixed answers?
+
+**Setup** (`judge-sociology-cls`). Same 50 cached answers, same judge model. The rubric asks the judge to start its reason with `OPTION=<1-4, MULTIPLE or NONE>` and to pass only if the chosen option is the official one. Promptfoo cannot run code on the judge's output inside an assertion, so the option is read afterwards from the JSON export (`-o results-cls.json`); the CSV keeps the judge's reason only for failed judgements. Because of that limitation I ran the evaluation twice (CSV, then JSON). One judge call had failed with HTTP 503 in the first run and was answered in the second; all other verdicts were served from cache.
+
+**Prediction (before the run).** "Adaptation" would be classified as option 2, Giddens as option 4, mixed answers as MULTIPLE or as their main option; verdicts close to the soft rule.
+
+**Result (50 rows, no judge errors).**
+
+| Judge's classification | Count |
+|---|---|
+| Option equals the key | 35 |
+| Option differs from the key | 9 |
+| MULTIPLE (mixed answer) | 5 |
+| NONE | 1 |
+
+The judge passed 34 of 50. Against the other rubrics: key-only 40, context + strict rule 35, context + soft rule 37.
+
+**Reading of the 9 classifications that differ from the key** (one reader): 7 are clearly right (for example Becker, "organic solidarity" for Tonnies' gemeinschaft, ecclesia described as voluntary membership, the "new man" answer that denies the key). 2 are debatable: "adaptation" (option 2 instead of "assimilation") and "affective" (option 2 instead of "affectual", the same term in different translations). The 5 MULTIPLE rows are the mixed answers I had already marked as borderline (Scott, Marxist feminists, Laing & Esterson, Mosca & Pareto, crisis of the 1970s).
+
+**Findings.**
+- As predicted, "adaptation" is classified as option 2 and the mixed answers fall into MULTIPLE. The decision "how to count a mixed answer" can now be made in code, after the evaluation, instead of being hidden in the wording of a rubric.
+- The judge's pass/fail is not identical to "option equals key": in one row (Chodorow) it named the correct option and still failed the answer because it reversed which sex breaks away from the mother. Accuracy of a classifier should be computed from the named option, not from the judge's verdict.
+- A judge call that fails with 503 is easy to mistake for a failed test: one such row changed from FAIL to PASS between two runs with identical inputs.
+
+**Limits.** One judge model, one subject, 50 questions, one reader; the option is a self-report by the judge and was not compared with a second judge or with my own full labelling of all 50 answers.
+
+**Next.** Label the 50 answers by hand and compute the judge's classification accuracy against my labels; try a second judge model.
+
 ## Dataset check: the Burgess question
 
 The question "Which zone contains low-income slums, ethnic ghettos, and general deterioration in Burgess's concentric zone model of urban form?" has the key "First" in the dataset. Textbooks and lecture notes that use the standard five-zone numbering put the central business district in zone 1 and the zone of transition, with slums, ethnic ghettos and physical deterioration, in zone 2. By that numbering the correct answer is "Second", so the key is most likely wrong. I could not find the original source of the question, so this is a well-supported suspicion rather than a proof. A few sources divide the model into six zones and number them differently, but the answer options in the question follow the five-zone scheme.

@@ -380,6 +380,35 @@ Pooled over both runs: prompt A 0 / 18, prompt B 10 / 18 (56%).
 
 **Limits.** One question, one judge model, one run.
 
+## Experiment 13: LLM judge against the strict check on world history
+
+**Question.** When both checks grade the same answers, how often do they agree, and how often does the judge itself fail? Setup (`judge-history`): MMLU `high_school_world_history`, first 50 questions, `qwen2.5:3b`, temperature 0. The options stay in the prompt and the model must answer in one short sentence that names the correct option. Each answer gets two named checks: `strict` (the text of the key option appears in the answer) and `judge` (`llm-rubric`, `gemini-3.5-flash-lite`, with the key option written into the rubric).
+
+**Prediction (written before the run):** the two checks would disagree in less than ten percent of the cases.
+
+**First run.** 38 answers passed both checks, 10 failed both, and 2 passed the strict check but failed the judge. In both of those cases the answer of the local model was identical to the key option, and the judge's reason was not an opinion but an error: `No candidates returned in API response` (HTTP 503, "high demand"). A third judge call failed the same way on an answer that was wrong. So 3 of 50 judge calls (6%) returned no verdict, and Promptfoo counted all three as FAIL.
+
+**Second run (same command, cached model answers).** All 50 judge calls returned a verdict.
+
+| | Count |
+|---|---|
+| Both checks passed | 40 |
+| Both checks failed | 10 |
+| Strict passed, judge failed | 0 |
+| Judge passed, strict failed | 0 |
+
+Accuracy of `qwen2.5:3b` on these 50 questions: 40 of 50 (80%). Agreement between the judge and the strict check: 100% (50 of 50).
+
+**Findings.**
+- On answers that name an option almost word for word, the judge adds nothing over the strict check; both give the same verdict.
+- The judge's real advantage (understanding paraphrases) has not been tested yet, because the answers here were too close to the option text.
+- **A judge call can fail without any visible sign in the pass rate.** Promptfoo records a failed judge call as a FAIL with the error only in the `Grader Reason` column. I wrote `tools/judge_report.js` to separate such rows from real verdicts; re-running the same command fixed all three.
+- Where the strict check and the judge agree, the one thing left to verify is the key itself; both use the same key.
+
+**Limits.** 50 questions, one subject, one local model, one judge, answers that mostly repeat the option text.
+
+**Next.** Ask the model for a free-form answer without naming the option, on different questions, and read the disagreements by hand.
+
 ## Dataset check: the Burgess question
 
 The question "Which zone contains low-income slums, ethnic ghettos, and general deterioration in Burgess's concentric zone model of urban form?" has the key "First" in the dataset. Textbooks and lecture notes that use the standard five-zone numbering put the central business district in zone 1 and the zone of transition, with slums, ethnic ghettos and physical deterioration, in zone 2. By that numbering the correct answer is "Second", so the key is most likely wrong. I could not find the original source of the question, so this is a well-supported suspicion rather than a proof. A few sources divide the model into six zones and number them differently, but the answer options in the question follow the five-zone scheme.

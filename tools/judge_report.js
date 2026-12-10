@@ -1,6 +1,6 @@
 // Compares two checks (named metrics "strict" and "judge") in a Promptfoo CSV export
 // and separates judge ERRORS (failed API calls, which Promptfoo shows as FAIL) from real verdicts.
-// Usage: node tools/judge_report.js path/to/results.csv
+// Usage: node tools/judge_report.js path/to/results.csv [judgeMetricName]   (default metric name: judge)
 // Needs only Node.js. The config must use `metric: strict` and `metric: judge` on the two assertions.
 
 const fs = require('fs');
@@ -26,6 +26,7 @@ function parseCsv(text) {
 }
 
 const file = process.argv[2];
+const judgeMetric = process.argv[3] || 'judge';
 if (!file) { console.error('Usage: node tools/judge_report.js path/to/results.csv'); process.exit(1); }
 
 const rows = parseCsv(fs.readFileSync(file, 'utf8')).filter(r => r.length > 5);
@@ -43,7 +44,7 @@ const errorCases = [], disagreements = [];
 for (const r of rows.slice(1)) {
   let d = {};
   try { d = JSON.parse(r[iNamed] || '{}'); } catch (e) {}
-  const s = d.strict === 1, j = d.judge === 1;
+  const s = d.strict === 1, j = d[judgeMetric] === 1;
   const isError = /(^|\n)Error:/.test(r[iReason]);
   const text = (r[0] || '').slice(-160).replace(/\s+/g, ' ');
   const out = (r[iOutput] || '').replace(/\s+/g, ' ').trim();

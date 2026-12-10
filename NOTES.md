@@ -444,6 +444,42 @@ Pass counts: the judge passed 40 of 50 answers (80%), the strict check 19 of 50 
 
 **Next.** Tighten the rubric for blended answers and re-run on the same saved answers; read a sample of the rows on which both checks agree; compare a second judge.
 
+## Experiment 15: giving the judge context (sociology, same answers)
+
+**Question.** Does the judge decide better when it sees the question, all four options, the exam setting and explicit grading rules, instead of only the key text? In Experiment 14 the judge saw only the rubric text and the model's answer: Promptfoo's grader gets the output and the rubric, so anything else (question, other options) has to be written into the rubric.
+
+**Setup** (`judge-sociology-ctx`). Copy of the Experiment 14 config; the 50 answers of `qwen2.5:3b` are identical (served from cache), only the judge rubric changed. New rubric: the judge is told it grades a free-text answer in a university sociology exam; it gets the question, the four options and the official correct option; rules: pass if the answer clearly points to the correct option; fail if its main claim matches a different option, even if the terms are related; for mixed answers pass only if the correct option is the main claim; use sociological terms as defined in the course; say which option the answer points to. A typo in the assertion type (`llm-rubic`) first produced 50 ERROR rows with no model output: an unknown assertion type fails before any request is sent.
+
+**Prediction (written before the run).** The disputed "assimilation / adaptation" answer would now fail, 3-5 mixed answers would fail, 0-2 false fails on clean paraphrases.
+
+**Result** (50 rows, no judge errors after one re-run of two 503 failures).
+
+| | Old rubric | New rubric |
+|---|---|---|
+| Judge passed | 40 of 50 | 35 of 50 |
+| Strict check passed | 19 of 50 | 19 of 50 |
+
+Verdicts: 34 unchanged passes, 9 unchanged fails, 6 changed from pass to fail, 1 from fail to pass.
+
+**The 6 new fails, hand-checked against the key (one reader):**
+- Giddens ("not defined as part of the third way"): the answer says that ending privatization *was* part of it, the key says it was not. A real error; the old judge was wrong, the new one right.
+- Becker and Laing & Esterson: the answers lead with a different option and mention the key only on the side. Fails are justified.
+- "Assimilation" against "adaptation": a different option in the list, so it fails under the rule. Reasonable people can disagree, because assimilation is an extreme form of adaptation and the question does not exclude it; this is a policy decision, not something the model settles.
+- Weber's fourth type, key "affectual", answer "affective": the judge itself called the terms related; I count this as a false fail (the same concept, translated differently).
+- "Crisis of the 1970s": the key is stated first, then another option's idea is added; the judge failed it for equal weighting. Borderline, leaning towards a false fail.
+
+The one new pass (New Labour policies) is a mixed answer, so the new judge was more lenient there than the rule suggests; I could not see the judge's own reason in the report.
+
+**Findings.**
+- Context made the judge stricter and made its verdicts explainable: each fail now says which option the answer points to.
+- It fixed at least three wrong passes (Giddens, Becker, Laing) and created about two false fails on near-synonym terms.
+- How strict a judge should be is a grading policy chosen by a person, not a property of the model: the same rubric idea with "fail if related to another option" and with "pass if compatible with the key" gives different results.
+- Setup errors (typo in assertion type, `0,7` temperature) show up as ERROR rows, not as failed tests.
+
+**Limits.** One model, one subject, 50 questions, one run per rubric, one reader, a rubric not tuned further; the 43 rows without a verdict change were not read.
+
+**Next.** A softer rule ("pass if compatible with the key and not contradicting it") on the same answers; the judge as a classifier (name the option 1-4 or "none/several", compare in code); a second judge model.
+
 ## Dataset check: the Burgess question
 
 The question "Which zone contains low-income slums, ethnic ghettos, and general deterioration in Burgess's concentric zone model of urban form?" has the key "First" in the dataset. Textbooks and lecture notes that use the standard five-zone numbering put the central business district in zone 1 and the zone of transition, with slums, ethnic ghettos and physical deterioration, in zone 2. By that numbering the correct answer is "Second", so the key is most likely wrong. I could not find the original source of the question, so this is a well-supported suspicion rather than a proof. A few sources divide the model into six zones and number them differently, but the answer options in the question follow the five-zone scheme.

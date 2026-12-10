@@ -409,6 +409,40 @@ Accuracy of `qwen2.5:3b` on these 50 questions: 40 of 50 (80%). Agreement betwee
 
 **Next.** Ask the model for a free-form answer without naming the option, on different questions, and read the disagreements by hand.
 
+## Experiment 14: free-form answers - the judge against the strict check (sociology)
+
+**Question.** When the model answers in its own words, which check can be trusted: the strict substring check or the LLM judge? Setup (`judge-sociology`): MMLU `sociology`, first 50 questions (short ones, easy to read by hand), `qwen2.5:3b`, temperature 0. The options stay in the prompt, but the model is told to answer in one or two sentences in its own words, without copying the option text or naming a letter. Same two named checks as in Experiment 13 (`strict` and `judge` with `gemini-3.5-flash-lite`, the key option written into the rubric).
+
+**Prediction (written before the run):** the strict check would fail many correct answers, the judge would pass more, and the two would disagree on many questions.
+
+**Result (one run).**
+
+| | Count |
+|---|---|
+| Judge call failed (HTTP 503, no verdict) | 3 |
+| Both checks passed | 16 |
+| Both checks failed | 8 |
+| Judge passed, strict failed | 21 |
+| Strict passed, judge failed | 2 |
+| Agreement on the 47 judged rows | 51% |
+
+Pass counts: the judge passed 37 of 47 judged answers (79%), the strict check 18 of 47 (38%).
+
+**Hand reading of the 23 disagreements** (my own reading against the dataset key, one reader, not a second opinion):
+- **Judge clearly right (17).** In 15 of the 21 "judge passed, strict failed" cases the answer paraphrased the key correctly, for example "the media manipulate the masses as vulnerable, passive consumers" against the answer "the media manipulates the masses as vulnerable, passive consumers" (the strict check failed on a single grammatical form). In both "strict passed, judge failed" cases the strict check was the one that was wrong: for the question on Tonnies' gemeinschaft the answer said it describes *organic* solidarity (the key is *mechanical*) and only mentioned mechanical solidarity as a contrast, and for the "new man of the 1980s" the answer said he was *not* "sensitive, caring and emotional". The substring was present in both, but the sentence denied it.
+- **Judge wrong (1).** For "After slavery was abolished ... former slaves migrating to these cities would experience:" the key is "assimilation", the answer said "adaptation" (another option), and the judge still passed it.
+- **Borderline (5).** Four answers blended the key with a different option (for example one led with "increasing throughout all sections of youth" and then added the key idea), and the judge passed them; whether that is acceptable depends on how strict the rubric should be. One was a dataset ambiguity: Weber's fourth type of action, key "affectual", the model answered "affective", which is another option in the list but the same concept in many translations.
+
+**Findings.**
+- The prediction was right on the main point: for free-form answers the strict check is not usable (62% of its failures were correct answers phrased differently), and the judge reads the meaning.
+- The judge is not an oracle. It passed at least one answer that named a different option, and it was lenient with answers that blended two options. A judge needs a rubric that says what to do with mixed answers and its verdicts need a hand-checked sample.
+- The strict check also gives **false passes** when the key text appears inside a sentence that denies or contrasts it (2 of 18 passes here).
+- Failed judge calls again made up about 6% of the rows (3 of 50); they have to be separated from real verdicts and retried.
+
+**Limits.** One model, one subject, 50 questions, one run, one reader for the manual check, a judge with a rubric that I did not tune. The 24 rows on which both checks agreed were not read.
+
+**Next.** Tighten the rubric for blended answers and re-run on the same saved answers; read a sample of the rows on which both checks agree; compare a second judge.
+
 ## Dataset check: the Burgess question
 
 The question "Which zone contains low-income slums, ethnic ghettos, and general deterioration in Burgess's concentric zone model of urban form?" has the key "First" in the dataset. Textbooks and lecture notes that use the standard five-zone numbering put the central business district in zone 1 and the zone of transition, with slums, ethnic ghettos and physical deterioration, in zone 2. By that numbering the correct answer is "Second", so the key is most likely wrong. I could not find the original source of the question, so this is a well-supported suspicion rather than a proof. A few sources divide the model into six zones and number them differently, but the answer options in the question follow the five-zone scheme.

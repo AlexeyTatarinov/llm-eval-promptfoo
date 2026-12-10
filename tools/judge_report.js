@@ -71,5 +71,5 @@ if (errorCases.length) {
 }
 if (disagreements.length) {
   console.log('\nReal disagreements (read these by hand):');
-  for (const d of disagreements) console.log(`  [${d.kind}] ...${d.text}\n    answer: ${d.out}\n    judge reason: ${d.reason.replace(/\s+/g, ' ')}`);
+  for (const d of disagreements) console.log(`  [${d.kind}] ...${d.text}\n    answer: ${d.out}\n    reason shown by Promptfoo (belongs to the failing check): ${d.reason.replace(/\s+/g, ' ')}`);
 }

@@ -419,28 +419,28 @@ Accuracy of `qwen2.5:3b` on these 50 questions: 40 of 50 (80%). Agreement betwee
 
 | | Count |
 |---|---|
-| Judge call failed (HTTP 503, no verdict) | 3 |
-| Both checks passed | 16 |
+| Judge call failed (HTTP 503, no verdict) | 0 (3 on the first run, fixed by re-running with cached answers) |
+| Both checks passed | 17 |
 | Both checks failed | 8 |
-| Judge passed, strict failed | 21 |
+| Judge passed, strict failed | 23 |
 | Strict passed, judge failed | 2 |
-| Agreement on the 47 judged rows | 51% |
+| Agreement on all 50 rows | 50% |
 
-Pass counts: the judge passed 37 of 47 judged answers (79%), the strict check 18 of 47 (38%).
+Pass counts: the judge passed 40 of 50 answers (80%), the strict check 19 of 50 (38%).
 
-**Hand reading of the 23 disagreements** (my own reading against the dataset key, one reader, not a second opinion):
-- **Judge clearly right (16 of the 21 "judge passed, strict failed").** The answer said the key in other words, for example the media "manipulate the masses as vulnerable, passive consumers", or "all of the above" expressed as "encompassing all the options". The strict check failed on wording only.
+**Hand reading of the 25 disagreements** (my own reading against the dataset key, one reader, not a second opinion):
+- **Judge clearly right (17 of the 23 "judge passed, strict failed").** The answer said the key in other words, for example the media "manipulate the masses as vulnerable, passive consumers", or "all of the above" expressed as "encompassing all the options". The strict check failed on wording only.
 - **Judge wrong (1).** "Former slaves migrating to cities would experience:" key "assimilation", answer "adaptation" (a different option); the judge passed it.
-- **Borderline (4).** The answer contained the key idea but also an idea from another option (Becker, Marxist feminists, Weber's spirit of capitalism), or used a near-synonym of a different option (Weber's "affective" against the key "affectual"). The judge passed them; whether that is right depends on how strict the rubric should be.
+- **Borderline (5).** The answer contained the key idea but also an idea from another option (Becker, Marxist feminists, Weber's spirit of capitalism, Scott on the managerial revolution), or used a near-synonym of a different option (Weber's "affective" against the key "affectual"). The judge passed them; whether that is right depends on how strict the rubric should be.
 - **Strict check wrong (both 2 "strict passed, judge failed").** For Tonnies' gemeinschaft the answer said *organic* solidarity (the key is *mechanical*) and only named mechanical solidarity as a contrast. For the "new man of the 1980s" the answer said he was *not* "sensitive, caring and emotional". The key text was present in both, but the sentence denied it. The judge was right in both.
 
 **Findings.**
-- The prediction was right on the main point: for free-form answers the strict check is not usable (16 of its 29 failures on judged rows, 55%, were correct answers phrased differently), and the judge reads the meaning.
+- The prediction was right on the main point: for free-form answers the strict check is not usable (17 of its 31 failures, 55%, were correct answers phrased differently), and the judge reads the meaning.
 - The judge is not an oracle. It passed at least one answer that named a different option, and it was lenient with answers that blended two options. A judge needs a rubric that says what to do with mixed answers and its verdicts need a hand-checked sample.
-- The strict check also gives **false passes** when the key text appears inside a sentence that denies or contrasts it (2 of 18 passes here).
-- Failed judge calls again made up about 6% of the rows (3 of 50); they have to be separated from real verdicts and retried.
+- The strict check also gives **false passes** when the key text appears inside a sentence that denies or contrasts it (2 of 19 passes here).
+- Failed judge calls made up 6% of the first run (3 of 50) and were shown as FAIL; they have to be separated from real verdicts and retried. After the re-run there were none.
 
-**Limits.** One model, one subject, 50 questions, one run, one reader for the manual check, a judge with a rubric that I did not tune. The 24 rows on which both checks agreed were not read.
+**Limits.** One model, one subject, 50 questions, one run, one reader for the manual check, a judge with a rubric that I did not tune. The 25 rows on which both checks agreed were not read.
 
 **Next.** Tighten the rubric for blended answers and re-run on the same saved answers; read a sample of the rows on which both checks agree; compare a second judge.
 
